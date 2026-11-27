@@ -1,0 +1,42 @@
+/* Chart-only extraction from full-demo/index.html. No host controls or Logo CSS.
+   Load once per document; each factory creates its own .yb-risk-return figure.
+   Geometry, quantitative colors and selection styling remain SVG attributes. */
+.yb-risk-return {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 24px 0;
+  padding: 24px;
+  background: white;
+  border: 1px solid #dce2ea;
+  border-radius: 12px;
+  color: #182536;
+  font: 16px/1.5 system-ui, sans-serif;
+  isolation: isolate;
+}
+.yb-risk-return h2 { font-size: 20px; margin: 0; }
+.yb-risk-return figcaption p { margin: 6px 0; }
+.yb-risk-return svg { display: block; width: 100%; height: auto; }
+.yb-risk-return .yb-axis { color: #526176; font-size: 13px; }
+.yb-risk-return .yb-axis-label { fill: #182536; font-size: 15px; }
+.yb-risk-return .yb-zero-line { stroke: #aab5c4; stroke-dasharray: 4 4; }
+.yb-risk-return .yb-ticker-label { fill: #182536; stroke: white; stroke-width: 4px; paint-order: stroke; font-size: 14px; font-weight: 700; pointer-events: none; }
+.yb-risk-return .yb-sector-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0; padding: 0; list-style: none; }
+.yb-risk-return .yb-sector-legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.yb-risk-return .yb-sector-swatch { width: 12px; height: 12px; border-radius: 50%; }
+.yb-risk-return [hidden] { display: none !important; }
+.yb-risk-return .yb-stock-points circle { cursor: pointer; }
+.yb-risk-return .yb-stock-points circle:focus-visible { outline: 3px solid #182536; }
+.yb-risk-return .yb-industry-chart-scroll { max-height: 620px; overflow: auto; scroll-behavior: auto; overflow-anchor: none; }
+.yb-risk-return.yb-figure2 [data-yb-role="chart"],
+.yb-risk-return.yb-figure2 [data-yb-role="header"] { min-width: 980px; }
+.yb-risk-return.yb-figure2 [data-yb-role="header"] { position: sticky; top: 0; z-index: 1; background: white; }
+.yb-risk-return .yb-industry-name { font-size: 15px; fill: #182536; }
+.yb-risk-return .yb-industry-count { font-size: 12px; fill: #526176; }
+.yb-risk-return .yb-bar-value { font-size: 13px; fill: #182536; }
+.yb-risk-return .yb-industry-color-legends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; margin: 16px 0; }
+.yb-risk-return .yb-industry-color-legend { min-width: 0; }
+.yb-risk-return .yb-industry-color-legend h3 { margin: 0 0 4px; font-size: 14px; }
+.yb-risk-return .yb-industry-color-legend p { margin: 0; color: #526176; font-size: 12px; overflow-wrap: anywhere; }
+.yb-risk-return [data-yb-role="status"][data-state="missing"] { color: #805000; }
+.yb-risk-return [data-yb-role="status"][data-state="error"] { color: #b42318; }

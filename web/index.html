@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>US Stock Risk Explorer</title>
+<link rel="stylesheet" href="/web/charts/risk-return/yb-risk-return.css">
+<link rel="stylesheet" href="/web/charts/network/network.css">
+<link rel="stylesheet" href="/web/style.css?v=restore-scatter-1">
+<script src="/web/vendor/d3-7.9.0.min.js"></script><script src="/web/vendor/plotly.min.js"></script>
+</head><body>
+<aside class="sidebar"><a class="brand" href="#overview"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="18" width="6" height="11" rx="2"/><rect x="13" y="4" width="6" height="25" rx="2"/><rect x="23" y="11" width="6" height="18" rx="2"/></svg><span>STOCK RISK<small>US EQUITY EXPLORER</small></span></a>
+<div class="nav-label">WORKSPACE</div><nav aria-label="Dashboard pages">
+<a href="#overview" data-page="overview"><span>◫</span>Overview</a>
+<a href="#chart1" data-page="chart1"><span>01</span>Risk & return</a>
+<a href="#chart2" data-page="chart2"><span>02</span>Industry comparison</a>
+<a href="#chart3" data-page="chart3"><span>03</span>Cumulative return</a>
+<a href="#chart4" data-page="chart4"><span>04</span>K-means peers</a>
+<a href="#chart5" data-page="chart5"><span>05</span>Relationship network</a>
+<a href="#chart6" data-page="chart6"><span>06</span>Volatility forecasts</a>
+</nav><div class="sidebar-bottom"><span class="snapshot-label">FROZEN DATA SNAPSHOT</span><strong>2018 — 2026</strong><p>Historical analysis<br>Through October 30, 2026</p></div></aside>
+<main><header class="page-header"><div><div class="eyebrow">MARKET RESEARCH / TEAM 237</div><h1 id="page-title">US Stock Risk Explorer</h1><p id="page-description">A connected view of performance, peers and predictive risk.</p></div><span class="header-badge">CSE 6242 · Fall 2026</span></header>
+<div class="analysis-top-row"><section class="analysis-controls" aria-label="Shared analysis controls"><label>Analysis year<select id="year" aria-label="Analysis year"></select></label><form id="search-form"><label for="stock-search">Search stock or company</label><div class="search-row"><input id="stock-search" list="companies" placeholder="NVDA or NVIDIA" autocomplete="off"><button type="submit">Select</button></div><datalist id="companies"></datalist></form><div class="control-note"><strong>One selection, every chart.</strong><span id="coverage"></span></div></section>
+
+<section class="stock-summary" aria-label="Selected stock summary"><div class="company"><span id="company-mark">N</span><div><h2 id="company-name">NVIDIA</h2><span id="company-ticker">NVDA</span></div></div><div><span>Annualized return</span><strong id="summary-return">—</strong></div><div><span>Annualized volatility</span><strong id="summary-volatility">—</strong></div><div><span>Sector / industry</span><strong id="summary-sector">—</strong><small id="summary-industry"></small></div></section>
+</div>
+<p id="global-status" role="status" aria-live="polite">Loading shared data…</p>
+<div class="sector-strip" id="sector-legend" aria-label="Shared sector color key"></div>
+<section id="chart-grid" class="chart-grid" aria-label="Analysis charts"></section>
+<footer>Historical data only · Train 2018–2023 · Validation 2024 · Test 2025–2026. Annualized stock metrics, trailing 21-day cluster coordinates and non-annualized five-day forecasts use different horizons.</footer>
+</main><script type="module" src="/web/app.js?v=restore-scatter-1"></script></body></html>

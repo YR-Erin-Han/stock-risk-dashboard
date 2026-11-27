@@ -1,0 +1,46 @@
+{
+  "companies.csv": {
+    "sha256": "8047ea60b2e1dc4afd8321bb5995350338adab0eea8b741f0bda61b9ef573c0e",
+    "bytes": 31787
+  },
+  "comparison_daily_returns.csv": {
+    "sha256": "2ffde9fd8be4ad9306dcefdb90efb5ba0bbceaf8eb5e84abd203879c5c3827cb",
+    "bytes": 120650565
+  },
+  "daily_prices.csv": {
+    "sha256": "7e7c95d9687b78cdf6c81947be4f80bec919dc53de23abeca184daffe17d7449",
+    "bytes": 35752883
+  },
+  "industry_risk_return.csv": {
+    "sha256": "98e1bc956e293d97dbaf40360054d692cb179e4e133c6542263b026e6a285ae8",
+    "bytes": 123580
+  },
+  "model_abc_forecasts_2024.csv": {
+    "sha256": "aaf74a6af36d02d3c09f9eb1dcf4bb502be6f8d55da50da91a70d819afcc01c2",
+    "bytes": 78937863
+  },
+  "model_abc_metrics_2024.csv": {
+    "sha256": "d9110e76d87bbea749e917c4f15652c3c6fb124c62e4f37ef530f3fcc4d935dd",
+    "bytes": 1183
+  },
+  "model_abc_metrics_all.csv": {
+    "sha256": "2d06425b8ea45975b64c9464cc6422c34082c7aad2cdb4a39c2bcd0305ad00d6",
+    "bytes": 2169
+  },
+  "model_abc_metrics_test.csv": {
+    "sha256": "ebd788ae4803c66f99db54e4934368b4a79313d3044f80acb719b25d0a4606a4",
+    "bytes": 1122
+  },
+  "model_c_monthly_clusters.csv": {
+    "sha256": "1b4305b960f20cd8faac1e4f7445bdcd33022d825051f9b236fa8e33f59a4154",
+    "bytes": 1251605
+  },
+  "model_c_peer_scatter.csv": {
+    "sha256": "e1f46f98a833d0ea276e2ec24109e5b1dfa65b5454a16e39ea8dc190efc59aa6",
+    "bytes": 3077613
+  },
+  "stock_risk_return.csv": {
+    "sha256": "10fce264aeec7a0283fe673bb7d0220ee2065de00157d4ce3571e5e28728fadc",
+    "bytes": 645522
+  }
+}
