@@ -2,6 +2,8 @@
 
 An interactive dashboard for exploring historical US equity returns, risk, peer relationships, and five-trading-day volatility forecasts. Developed for Georgia Tech CSE 6242 / CX 4242, Fall 2026, Team 237.
 
+GitHub Pages URL: [US Stock Risk Explorer](https://yr-erin-han.github.io/stock-risk-dashboard/).
+
 The dashboard includes an Overview and six dedicated chart pages. A shared stock and analysis-year selection connects the views.
 
 ## Features
@@ -21,17 +23,17 @@ The dashboard includes an Overview and six dedicated chart pages. A shared stock
 The project supports **GitHub Pages without a running Python server**. Python computes publication data during the build; the published site loads compressed static assets and handles user interactions in the browser.
 
 1. Create an empty GitHub repository named `stock-risk-dashboard` and push this project's contents to its `main` branch. Put `server.py`, `web/`, `data/`, and `.github/` at the repository root, rather than inside another enclosing folder. Use Git or GitHub Desktop so the hidden workflow folder and larger data files are included.
-Before pushing, connect this existing local Git repository to the empty remote (replace `YOUR_USERNAME`):
+Before pushing, connect this existing local Git repository to the empty remote (replace `YR-Erin-Han`):
 
 ```sh
-git remote add origin https://github.com/YOUR_USERNAME/stock-risk-dashboard.git
+git remote add origin https://github.com/YR-Erin-Han/stock-risk-dashboard.git
 git push -u origin main
 git push origin local-baseline
 ```
 
 2. In the repository, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 3. Open **Actions → Build and deploy dashboard**. If the initial push ran before Pages was enabled, rerun that workflow or use **Run workflow** on `main`.
-4. After the deployment succeeds, use the site URL shown in **Settings → Pages** or the deployment summary. A typical project-site URL is `https://YOUR_USERNAME.github.io/stock-risk-dashboard/`.
+4. After the deployment succeeds, use the site URL shown in **Settings → Pages** or the deployment summary. A typical project-site URL is `https://YR-Erin-Han.github.io/stock-risk-dashboard/`.
 5. Future pushes to `main` rebuild and publish the website. Pull requests targeting `main` run the build and validation without publishing.
 
 The workflow is `.github/workflows/pages.yml`. It verifies source-data hashes, checks code, builds `dist/`, compares static calculations against Python references, and deploys the resulting artifact. Do not commit `dist/`; GitHub Actions recreates it.
