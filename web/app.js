@@ -1,3 +1,4 @@
+import {asset} from './runtime.js';
 import {mountStockComparison} from "./charts/network/comparison.mjs?v=restore-scatter-1";
 import {theme,sectorColor,plotLayout,plotConfig} from './theme.js';
 import {createYbDataAdapter} from './charts/risk-return/data-adapter.js';
@@ -70,7 +71,7 @@ async function render(){
 }
 function navigate(){const target=location.hash.slice(1);page=/^chart[1-6]$/.test(target)?target:'overview';if(adapter)render();}
 try{
- const [cs,stocks,industries,clusters]=await Promise.all([d3.csv('/data/companies.csv'),d3.csv('/data/stock_risk_return.csv'),d3.csv('/data/industry_risk_return.csv'),d3.csv('/data/model_c_monthly_clusters.csv')]);
+ const [cs,stocks,industries,clusters]=await Promise.all([d3.csv(asset('data/companies.csv')),d3.csv(asset('data/stock_risk_return.csv')),d3.csv(asset('data/industry_risk_return.csv')),d3.csv(asset('data/model_c_monthly_clusters.csv'))]);
  companies=cs;stockRows=stocks;months=[...new Set(clusters.map(r=>r.cluster_month))].sort();adapter=createYbDataAdapter({companies:cs,stockRiskReturn:stocks,industryRiskReturn:industries});
  for(const year of [...adapter.getYears()].sort((a,b)=>b-a))$('#year').add(new Option(year,year));
  for(const c of companies){const option=document.createElement('option');option.value=c.ticker;option.label=c.company_name;$('#companies').append(option);}

@@ -1,6 +1,9 @@
+import {isStatic,asset} from '../runtime.js';
 const cache = new Map();
 export function api(route, params={}) {
-  const url='/api/'+route+'?'+new URLSearchParams(params);
+  const key=route+'?'+new URLSearchParams(params);
+  const url=asset('api/'+key);
+  if(isStatic){if(!cache.has(key))cache.set(key,import('./static-api.js').then(m=>m.staticApi(route,params)).catch(e=>{cache.delete(key);throw e;}));return cache.get(key);}
   if (!cache.has(url)) cache.set(url,fetch(url).then(async r=>{
     const data=await r.json();if(!r.ok)throw new Error(data.error||r.statusText);return data;
   }).catch(e=>{cache.delete(url);throw e;}));

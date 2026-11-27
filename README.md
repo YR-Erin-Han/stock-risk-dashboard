@@ -1,101 +1,172 @@
-# US Stock Risk Explorer — 统一项目
+# US Stock Risk Explorer
 
-这是可独立运行的最终整合目录。原始四份交接代码不需要放在旁边，也不需要从原文件夹读取数据。
+An interactive dashboard for exploring historical US equity returns, risk, peer relationships, and five-trading-day volatility forecasts. Developed for Georgia Tech CSE 6242 / CX 4242, Fall 2026, Team 237.
 
-## 启动
+The dashboard includes an Overview and six dedicated chart pages. A shared stock and analysis-year selection connects the views.
 
-在此目录打开终端：
+## Features
+
+| Chart | View | Interactions |
+| --- | --- | --- |
+| 1 | Annualized return vs. volatility | Select a stock directly from the scatterplot; consistent sector colors |
+| 2 | Sector / industry comparison | Overview shows sectors only; the dedicated page switches between sectors and detailed industries |
+| 3 | Cumulative return | Compare the selected stock, SPY, industry peers, and K-means peers over their available histories |
+| 4 | K-means peer comparison | Select a monthly snapshot; switch between all clusters and the selected stock's nearest peers |
+| 5 | Stock relationship network | Positive / negative correlations, network / focus modes, sector filters, and 90-day / 180-day / full-year windows |
+| 5 detail | Compare Two Stocks | Search a second stock; inspect aligned daily returns, Pearson correlation, shared observations, and individual dates |
+| 6 | Volatility prediction and accuracy | Models A/B/C, forecast reference date, history date range, selected-stock / pooled metrics, and CSV download |
+
+## GitHub Pages deployment
+
+The project supports **GitHub Pages without a running Python server**. Python computes publication data during the build; the published site loads compressed static assets and handles user interactions in the browser.
+
+1. Create an empty GitHub repository named `stock-risk-dashboard` and push this project's contents to its `main` branch. Put `server.py`, `web/`, `data/`, and `.github/` at the repository root, rather than inside another enclosing folder. Use Git or GitHub Desktop so the hidden workflow folder and larger data files are included.
+Before pushing, connect this existing local Git repository to the empty remote (replace `YOUR_USERNAME`):
+
+```sh
+git remote add origin https://github.com/YOUR_USERNAME/stock-risk-dashboard.git
+git push -u origin main
+git push origin local-baseline
+```
+
+2. In the repository, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+3. Open **Actions → Build and deploy dashboard**. If the initial push ran before Pages was enabled, rerun that workflow or use **Run workflow** on `main`.
+4. After the deployment succeeds, use the site URL shown in **Settings → Pages** or the deployment summary. A typical project-site URL is `https://YOUR_USERNAME.github.io/stock-risk-dashboard/`.
+5. Future pushes to `main` rebuild and publish the website. Pull requests targeting `main` run the build and validation without publishing.
+
+The workflow is `.github/workflows/pages.yml`. It verifies source-data hashes, checks code, builds `dist/`, compares static calculations against Python references, and deploys the resulting artifact. Do not commit `dist/`; GitHub Actions recreates it.
+
+Relative asset paths support both a repository subpath and a root-domain Pages site. Hash routes such as `#chart5` keep direct chart links within the same entry page.
+
+**Deployment status:** this repository includes deployment-ready source and configuration. A live URL exists only after the project is pushed to a GitHub repository and its Pages deployment succeeds.
+
+## Run locally
+
+Python 3.12 is used by the deployment workflow. Install the Python dependencies first:
 
 ```sh
 python3 -m pip install -r requirements.txt
+```
+
+### Local development with Python APIs
+
+```sh
 python3 -B server.py --port 8050
 ```
 
-然后打开 http://127.0.0.1:8050 。已有 pandas、NumPy、Plotly 的环境可跳过安装。
-Mac 也可以双击 `start.command`（使用终端 PATH 中的 python3）。按 Ctrl+C 停止。
-若 8050 被占用，可以改为 `--port 8051`。
+Open [http://127.0.0.1:8050](http://127.0.0.1:8050). On macOS, `start.command` starts the same development server. Stop it with Ctrl+C. Use a different port if needed.
 
-需要 Python 服务端；不能只双击 HTML，也不能只运行 `python -m http.server`。
-浏览器端 D3 和 Plotly 已放在本地，正常启动后不依赖 CDN、npm 或外网。
+### Preview the exact static website
 
-## 文件结构
+```sh
+python3 -B scripts/build_pages.py
+python3 -B scripts/check_pages.py
+node scripts/check-static.mjs
+python3 -m http.server 8051 --directory dist
+```
+
+Open [http://127.0.0.1:8051](http://127.0.0.1:8051). This preview has no Python API endpoints: it serves the same HTML, JavaScript, and data files deployed to GitHub Pages.
+
+The full static build can take several minutes. The frozen snapshot currently produces approximately 117 MiB of website assets. Charts load the requested stock, month, year, or window on demand. D3 and Plotly.js are bundled locally; the published dashboard does not depend on a CDN. Use a modern browser supporting `DecompressionStream('gzip')`.
+
+## Project structure
 
 ```text
 stock-risk-dashboard/
-├── server.py                 # 本地 HTTP/API 入口、数据加载和内存缓存
-├── start.command             # Mac 启动入口
-├── requirements.txt
-├── data/                     # 唯一原始数据目录；11 个 CSV 和原始校验清单
+├── .github/workflows/pages.yml   # Validate, build, and deploy to GitHub Pages
+├── data/                        # Single canonical source snapshot
 ├── backend/
-│   ├── chart3.py             # 原组员累计收益计算与 Plotly 图表
-│   ├── chart4.py             # 原组员月度聚类与近邻逻辑
-│   └── correlations.py       # 原 Chart 5 日期对齐相关系数计算
+│   ├── chart3.py                # Cumulative-return processing and Plotly figure
+│   ├── chart4.py                # Monthly clusters, peers, and label placement
+│   └── correlations.py          # Date-aligned Pearson correlations
 ├── web/
-│   ├── index.html            # 统一页面、侧栏、共享筛选和摘要
-│   ├── app.js                # Overview / Chart 1–6 路由及全局状态
-│   ├── style.css             # 全站布局与响应式样式
-│   ├── theme.json            # 唯一 sector / metric / cluster 颜色定义
-│   ├── theme.js              # 前端主题及统一 Plotly 外观
+│   ├── index.html               # Shared page shell and navigation
+│   ├── app.js                   # Overview, chart routes, and shared state
+│   ├── runtime.js               # Relative asset paths and runtime mode
+│   ├── theme.json               # One sector / metric / cluster color definition
+│   ├── theme.js
+│   ├── style.css
 │   ├── charts/
-│   │   ├── risk-return/      # Chart 1，保留原交接 D3 图表与数据适配器
-│   │   ├── industry.js       # Chart 2，sector 总览 / industry 详情
-│   │   ├── peers.js          # Chart 4 前端控件与后端图表桥接
-│   │   ├── network/          # Chart 5 原 D3 网络 + 双股票每日收益散点比较组件
-│   │   ├── forecasts.js      # Chart 6 模型、日期、指标和 CSV 下载
-│   │   └── api.js            # 共用 API 请求缓存、Chart 3/4 Plotly 桥接
-│   └── vendor/              # 本地第三方运行库与许可证
-└── scripts/                 # 数据一致性、JS 语法、真实数据集成检查
+│   │   ├── risk-return/         # Chart 1 D3 component and data adapter
+│   │   ├── industry.js          # Chart 2 sector / industry view
+│   │   ├── peers.js             # Chart 4 controls and rendering
+│   │   ├── network/             # Chart 5 network and two-stock scatterplot
+│   │   ├── forecasts.js         # Chart 6 controls, plots, and CSV export
+│   │   ├── api.js               # Shared request cache and Plotly bridge
+│   │   └── static-api.js        # Browser-side adapter for the static build
+│   └── vendor/                  # Local D3 / Plotly.js and license notices
+├── scripts/
+│   ├── build_pages.py           # Generate the static website
+│   ├── verify_data.py           # Verify original source-data hashes
+│   ├── smoke_test.py            # Original Python integration checks
+│   ├── check_pages.py           # Python-to-static comparisons and path checks
+│   ├── check-static.mjs         # Exercise the actual static JavaScript adapter
+│   └── check-js.js              # JavaScript syntax checks
+├── server.py                    # Optional local development API server
+├── start.command
+├── requirements.txt
+├── README.md
+└── dist/                        # Generated website; ignored by Git
 ```
 
-## 统一规则
+## Data and calculation definitions
 
-- 全部图表只读本目录 `data/`。保留原始文件名、数值、单位和 SHA-256；没有嵌套的数据副本，没有带入 `features_all 2.csv` 或大量重复网络 JSON。
-- Chart 5 的相关系数直接从根目录 CSV 按年份/窗口计算，结果只在内存缓存。Chart 6 浏览器按股票和年份取数据，避免下载整个 75 MB 预测 CSV。
-- 全局股票和年份在 Overview 与独立图表页面之间保留；Chart 1 点选、Chart 4 点选、Chart 5 选择股票会更新全局选择。每个图表的月份、窗口、模型等控件属于图表内部，切换页面或全局选择时恢复默认值。
-- `web/theme.json` 定义唯一配色。相同行业沿用所属 sector 的颜色；Chart 1、Chart 2 分类标签、公司摘要、Chart 3 行业线和 Chart 5 网络共同使用。避免给 112 个 industry 随机分配难以识别的颜色。
-- Chart 2 返回蓝色/波动率粉色属于**指标颜色**；Chart 4 的 cluster 颜色属于**聚类编号**，不冒充行业颜色。页面明确标识其含义。
-- 图标采用内联 SVG / 文字，不新增重复图标文件；`data/` 保持为数据目录。
+The source snapshot contains 499 company metadata records and historical daily data through **October 30, 2026**. Coverage varies by stock and chart; not every company has annual metrics, clustering history, or model predictions.
 
-## 数据与图表口径
+| View | Canonical source files | Definition |
+| --- | --- | --- |
+| Annual risk / return | `companies.csv`, `stock_risk_return.csv` | Supplied annualized stock metrics; 2026 is a partial year |
+| Sector comparison | `stock_risk_return.csv` | Arithmetic mean of finite annualized metrics from eligible stocks in each sector |
+| Detailed industry comparison | `industry_risk_return.csv` | Supplied industry means and counts; never recomputed from displayed points |
+| Cumulative performance | `comparison_daily_returns.csv.gz` | Strict daily compounding; the baseline date's return is excluded |
+| K-means peers | `companies.csv`, `model_c_peer_scatter.csv` | Supplied monthly assignments and trailing 21-day coordinates |
+| Network / daily-return scatter | `companies.csv`, `comparison_daily_returns.csv.gz` | Date-aligned Pearson correlations, requiring at least 60 shared valid trading days |
+| Forecasts / accuracy | `model_abc_forecasts_2024.csv.gz` | Non-annualized sample volatility of the following five trading days; historical evaluation only |
 
-| 图表 | 根目录数据 | 口径 |
-|---|---|---|
-| 1 | companies、stock_risk_return、industry_risk_return | 所选年年化收益与波动率；缺失值不补零 |
-| 2 | stock_risk_return、industry_risk_return | 总览默认 sector：有效股票年度指标的算术均值；industry 切换使用官方行业表，绝不从可见点重新计算行业均值 |
-| 3 | comparison_daily_returns | 全历史复利；不受全局年份截断。缺失收益后停止路径，保留不同基准日期说明 |
-| 4 | companies、model_c_peer_scatter | 所选年默认最新可用月，过去 21 日坐标；使用给定聚类，不重新训练 |
-| 5 | companies、comparison_daily_returns | 所选年末 90/180 日或全年，至少 60 个共同有效交易日 |
-| 6 | model_abc_forecasts_2024 | 所选年历史五交易日预测，非年化；支持单股/全市场指标，年份早于 2024 显示无预测 |
+Training: 2018–2023. Validation: 2024. Test: 2025–2026. Forecast reference dates extend through **October 23, 2026**; observed outcome windows extend through **October 30, 2026**. The compatibility filename `model_abc_forecasts_2024` contains validation and test data, not just 2024.
 
-Chart 4 的五个近邻按该月标准化的 21 日收益和波动率距离选出，不能当作四维模型空间中的最近邻。
-Chart 4 聚类编号不保证跨月份可比。Chart 5 相关性同伴与 K-means 同伴是两种不同关系。
-2026 是截至 10 月 30 日的部分年度；预测参考日期截至 10 月 23 日。
+Three larger original CSVs are stored losslessly as `.csv.gz` files, including `daily_prices.csv.gz`. This avoids oversized repository files and keeps one canonical copy of each source table. `data/export_manifest.json` records the original **decompressed CSV** byte counts and SHA-256 hashes. The loader reads compressed files directly; no manual extraction or duplicate source directories are needed.
 
-原始 `daily_prices`、`model_c_monthly_clusters` 和各份 metrics 文件保留在统一数据快照中，支持元数据、校验及后续扩展；未对原始 CSV 作任何变更。
-数据更新后重启 Python 服务并刷新浏览器以清空缓存。现版本按提供的 2018–2026 快照验证，扩展年份时需同步 API 年份范围和覆盖说明。
+Additional supplied price, cluster-history, and metric tables remain in the canonical snapshot for verification and future work. The static build ships only the raw small tables and derived assets required by the browser. Generated publication assets are build output, not additional editable source datasets.
 
-## 整合中修改了什么
+### Interpretation notes
 
-- Chart 3：将计数列缺失判断从 `is not None` 改为 `pd.notna`，修复当前 pandas 环境中的 `KeyError: nan`。
-- Chart 1 / 5：接入统一 sector 色表；Chart 5 保留原网络交互、正负相关、窗口、阈值和 sector 过滤。
-- Chart 2：为统一总览重新组织前端；sector 汇总取有效股票行，industry 仍读官方均值。
-- Chart 6：保留 A/B/C、参考日期、历史曲线、单股/整体误差指标和下载；由全局年份控制评估年份，并支持该年份内自定义历史起止日期。历史指标和 CSV 下载跟随日期范围，参考日期单独控制预测柱状图。
-- 原独立 demo、重复文档、测试用浏览器库、Git 文件和旧生成 JSON 没有带入。
+- Values are decimal fractions internally and formatted as percentages in charts. MAE and RMSE are displayed in percentage points; R² is dimensionless.
+- Industry / sector mean volatility is not the volatility of an equal-weighted portfolio.
+- Chart 3 shows full available history regardless of the global analysis year. Different benchmark baselines represent different holding periods. Unknown daily factors stop cumulative paths; gaps are not filled with zero.
+- Chart 4's highlighted peers are the five nearest stocks in standardized 21-day return / volatility coordinates within the supplied cluster. They are not necessarily the nearest stocks in the original four-feature clustering space. Cluster IDs are not comparable across months.
+- Chart 5 correlation peers and Chart 4 K-means peers represent different relationships. Correlation windows use calendar days and end at the final available trading date in the selected year.
+- Chart 6 history filters affect the history chart, accuracy metrics, and CSV download. The reference date independently controls the next-five-day bar chart. Years before 2024 and stocks without model records show an unavailable state.
+- Sector identity uses one consistent palette. Metric colors and cluster-ID colors encode different concepts and are labeled separately.
+- The supplied universe and metadata are frozen snapshots; historical coverage and survivorship limitations remain. These are historical research views, not live forecasts.
 
-## 验证
+## Validation
 
 ```sh
 python3 -B scripts/verify_data.py
 python3 -B scripts/smoke_test.py
 node scripts/check-js.js
+python3 -B scripts/build_pages.py
+python3 -B scripts/check_pages.py
+node scripts/check-static.mjs
 ```
 
-集成检查会使用真实数据，比对 Chart 6 全市场 2024 指标与官方验证指标，并检查累计图生成、聚类、网络和 sector/industry 覆盖。
-浏览器另需检查 Overview 六图、侧栏导航、股票/年份联动与不同窗口宽度。
+Checks include original CSV hashes, cumulative traces for representative stocks, the 498-stock / 123,753-pair final 2026 90-day network, static/Python clustering and nearest-peer agreement, label placement, daily-return scatter windows, pooled forecast metrics, date filtering, and missing-data states. Browser QA also covers all six Overview cards, detail navigation, shared stock/year selection, and repository-subpath loading.
 
-## 后续协作建议
+## Updating and collaboration
 
-今后只维护这个项目，不再复制四份完整 demo。每位同学修改自己负责的图表模块；公共数据、主题与全局状态由整合者统一维护。需要替换数据时只替换根目录 `data/`，并一起更新原始数据的校验清单。
-数据及项目代码的授权沿用小组原始来源；第三方库保留各自版权声明。
+Keep one copy of each source table under `data/`. Update the matching original-content hashes in `export_manifest.json` when deliberately replacing the snapshot. Rebuild after changing data or Python calculations. Do not edit generated files under `dist/`.
 
-Chart 5 详情页保留 Compare Two Stocks 散点图，跟随网络图的年份和 90/180 日/全年窗口，直接读取统一 data 的收益数据；Overview 仅展示网络图。
+Maintain chart-specific behavior in its module; maintain shared navigation, state, and colors centrally. Local chart controls reset when changing page or global selection. Updates beyond the current 2018–2026 snapshot also require updating coverage labels and the development API year range.
+
+A `local-baseline` Git tag preserves the working local-server implementation before the Pages adaptation. To inspect it without overwriting current work:
+
+```sh
+git switch -c inspect-local-baseline local-baseline
+```
+
+Then switch back to your working branch. The original handoff folders are not required to run or build this project.
+
+## Credits and licenses
+
+The dashboard integrates the team's Chart 1–6 handoffs. Source-data and project-code permissions remain those of the original providers and contributors. D3 and Plotly.js retain their bundled third-party license notices under `web/vendor/`; this repository does not assign a new license to the source data.

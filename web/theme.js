@@ -1,4 +1,4 @@
-export const theme = await fetch('/web/theme.json').then(r => {
+export const theme = await fetch(new URL('./theme.json',import.meta.url)).then(r => {
   if (!r.ok) throw new Error('Cannot load shared color theme');
   return r.json();
 });

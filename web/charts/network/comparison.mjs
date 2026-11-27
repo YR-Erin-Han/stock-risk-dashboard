@@ -1,3 +1,4 @@
+import {api} from '../api.js';
 import { sectorColor } from "../../theme.js";
 export function mountStockComparison(container, d3) {
   const root = d3.select(container).append("section").attr("class", "sl-comparison");
@@ -75,10 +76,7 @@ export function mountStockComparison(container, d3) {
     status.text("Loading comparison…");
     try {
       if (!cache.has(year)) {
-        cache.set(year, fetch(`/api/returns?year=${network.year}&window=${network.window}`).then(response => {
-          if (!response.ok) throw new Error("Daily returns could not load.");
-          return response.json();
-        }).catch(error => {
+        cache.set(year, api('returns',{year:network.year,window:network.window}).catch(error => {
           cache.delete(year);
           throw error;
         }));
