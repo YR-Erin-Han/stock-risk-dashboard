@@ -8,7 +8,7 @@ export async function mountPeers(root,state,months,onSelect) {
   async function draw(){const id=++request;try{
     const data=await api('chart4',{ticker:state.ticker,year:state.year,month:month.value,view:view.value});if(!alive||id!==request)return;
     await plotFigure(plot,data.figure,plotLayout({margin:{l:65,r:25,t:80,b:65}}),plotConfig);
-    root.querySelector('.chart-note').textContent=data.status+'. '+data.note;
+    root.querySelector('.chart-note').textContent=data.status;
     plot.removeAllListeners?.('plotly_click');plot.on('plotly_click',e=>{const t=e.points[0]?.customdata?.[0];if(t)onSelect(t);});
   }catch(e){if(alive)root.querySelector('.chart-note').textContent=e.message;}}
   month.onchange=draw;view.onchange=draw;await draw();return()=>{alive=false;Plotly.purge(plot);};

@@ -1,3 +1,5 @@
+import {installMetricHelp,enhanceMetricHelp,metricHelp} from './metric-help.js';
+import {sectorBenchmark,benchmarkComparison} from './summary-benchmarks.js';
 import {asset} from './runtime.js';
 import {mountStockComparison} from "./charts/network/comparison.mjs?v=restore-scatter-1";
 import {theme,sectorColor,plotLayout,plotConfig} from './theme.js';
@@ -9,14 +11,15 @@ import {mountIndustry} from './charts/industry.js?v=industry-layout-2';
 import {mountPeers} from './charts/peers.js';
 import {mountForecasts} from './charts/forecasts.js';
 
+installMetricHelp();
 const $=s=>document.querySelector(s),grid=$('#chart-grid'),status=$('#global-status');
 const definitions=[
- ['Risk & return','Annualized return vs. volatility; each point is a stock.'],
- ['Industry comparison','Compare average annualized return and volatility.'],
- ['Cumulative return','Full available history; industry and K-means peer benchmarks.'],
- ['K-means peer comparison','Monthly clusters using trailing 21-day coordinates.'],
- ['Stock relationship network','Date-aligned daily-return correlations and five closest peers.'],
- ['Volatility prediction & accuracy','Historical predictions for the following five trading days.']
+ ['Return & Risk','Compare annualized returns and price swings. Each dot is a stock; select one to explore it.'],
+ ['Compare Industries','How does the stock’s sector compare? Explore average returns and price swings across sectors or detailed industries.'],
+ ['Historical Performance','Explore growth over the full available history, alongside market, industry and similar-stock benchmarks. Each line starts from its own available baseline.'],
+ ['Similar Stocks (K-means Clustering)','Which stocks have similar recent returns and price swings? Explore groups of stocks in a monthly snapshot.'],
+ ['Stock Relationship Network','Which stocks have tended to rise and fall together? Explore relationships in their historical daily returns.'],
+ ['Volatility Prediction & Historical Accuracy','How much might prices fluctuate over five trading days? Compare past model estimates with what actually happened.']
 ];
 let state={year:2025,ticker:'NVDA'},page='overview',generation=0,cleanups=[];
 let companies,adapter,months,stockRows;
@@ -31,11 +34,21 @@ function summary(){
  const end=stockRows.filter(r=>+r.year===state.year).map(r=>r.period_end).sort().at(-1);
  $('#coverage').textContent=row?`Annual summary: ${row.period_start} to ${row.period_end}`:`No annual summary for ${state.ticker} / ${state.year}`;
  $('#year').value=state.year;$('#stock-search').value=state.ticker;
- $('#page-description').textContent=page==='overview'?`Explore ${companies.length} companies · ${state.year}${state.year===2026?' partial year':''} · data through ${end}`:definitions[Number(page.slice(5))-1][1];
+ $('#page-description').textContent=page==='overview'?'Understand Stocks Before You Invest.':definitions[Number(page.slice(5))-1][1];
+ $('#page-intro').hidden=page!=='overview';
+ $('#dataset-coverage').textContent=`${companies.length} US companies · Analysis year: ${state.year}${state.year===2026?' (partial year)':''} · Annual data through ${end}`;
+ const benchmark=sectorBenchmark(adapter.getStockRows(state.year),c.sector);
+ const returnComparison=benchmarkComparison(row?.annualized_return,benchmark?.annualizedReturn);
+ const volatilityComparison=benchmarkComparison(row?.annualized_volatility,benchmark?.annualizedVolatility);
+ $('#return-benchmark').textContent=returnComparison.average;$('#return-comparison').textContent=returnComparison.difference;
+ $('#volatility-benchmark').textContent=volatilityComparison.average;$('#volatility-comparison').textContent=volatilityComparison.difference;
+ $('#summary-benchmark-note').textContent=benchmark?`${state.year} · ${c.sector} · Mean of ${benchmark.count} eligible stocks · pp = percentage points`:`${state.year} · Sector comparison unavailable${c.sector?' for '+c.sector:': missing classification'}`;
+ if(benchmark)$('#summary-benchmark-note').insertAdjacentHTML('beforeend',' '+metricHelp('percentagePoints'));
+ $('#summary-benchmark-note').title='Sector averages use the same eligible stock-year observations as Chart 2 and include the selected stock when eligible. A higher or lower value is a comparison, not a rating.';
  return c;
 }
 async function networkChart(root,snapshot,onSelect,isDetail){
- root.innerHTML='<div class="local-controls"><label>Correlation window<select><option value="90">Last 90 calendar days</option><option value="180">Last 180 calendar days</option><option value="year">Full selected year</option></select></label></div><div class="network-host"><p class="loading">Calculating correlations…</p></div><p class="chart-note">At least 60 shared trading-day observations per pair. Network peers are correlation peers, distinct from K-means peers.</p>';
+ root.innerHTML='<div class="local-controls"><label>Correlation window<select><option value="90">Last 90 calendar days</option><option value="180">Last 180 calendar days</option><option value="year">Full selected year</option></select></label></div><div class="network-host"><p class="loading">Calculating correlations…</p></div><p class="chart-note">At least 60 shared trading-day observations per pair. These stocks have moved together historically; they may differ from the similar-stock groups in Chart 4.</p>';
  const host=root.querySelector('.network-host'),control=root.querySelector('select');let cleanup,alive=true,request=0;
  let comparison;if(isDetail){const comparisonHost=document.createElement('div');comparisonHost.className='comparison-host';root.append(comparisonHost);comparison=mountStockComparison(comparisonHost,window.d3);}
  async function draw(){const id=++request;try{const data=await api('network',{year:snapshot.year,window:control.value});if(!alive||id!==request)return;cleanup?.();host.innerHTML='';
@@ -49,7 +62,7 @@ async function render(){
  const id=++generation;for(const cleanup of cleanups)cleanup();cleanups=[];
  const snapshot={...state},c=summary();
  document.querySelectorAll('nav a').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- $('#page-title').textContent=page==='overview'?'US Stock Risk Explorer':definitions[Number(page.slice(5))-1][0];
+ $('#page-title').textContent=page==='overview'?'StockLens — Returns, Risk & Relationships':definitions[Number(page.slice(5))-1][0];
  grid.classList.toggle('detail',page!=='overview');grid.replaceChildren();setStatus('Loading analysis…');
  const numbers=page==='overview'?[1,2,3,4,5,6]:[Number(page.slice(5))];
  const jobs=numbers.map(async n=>{
@@ -57,12 +70,13 @@ async function render(){
   card.innerHTML=`<div class="card-heading"><h2><span class="chart-number">${n}</span>${definitions[n-1][0]}</h2>${page==='overview'?`<a class="open-chart" href="#chart${n}">Open chart</a>`:''}</div><p class="card-subtitle">${definitions[n-1][1]}</p><div class="chart-body"><p class="loading">Loading chart…</p></div>`;grid.append(card);
   const root=card.querySelector('.chart-body');let dispose;
   try{
-   if(n===1){root.innerHTML='';const chart=createYbFigure1({root,d3:window.d3,dataAdapter:adapter,onTickerSelect:selectTicker});chart.update({selectedYear:snapshot.year,selectedTicker:snapshot.ticker});dispose=()=>chart.destroy();}
+   if(n===1){root.innerHTML='<div class="metric-help-key"><span>Annualized return <span data-metric-help="annualReturn"></span></span><span>Annualized volatility <span data-metric-help="annualVolatility"></span></span></div>';const chart=createYbFigure1({root,d3:window.d3,dataAdapter:adapter,onTickerSelect:selectTicker});chart.update({selectedYear:snapshot.year,selectedTicker:snapshot.ticker});dispose=()=>chart.destroy();}
    if(n===2)dispose=await mountIndustry(root,snapshot,c,page!=='overview');
    if(n===3){const figure=await api('chart3',{ticker:snapshot.ticker});if(id!==generation)return;root.innerHTML='<div class="plot"></div>';const plot=root.querySelector('.plot');const notes=figure.layout.annotations||[];const chartFigure={...figure,layout:{...figure.layout,annotations:[]}};await plotFigure(plot,chartFigure,plotLayout(),plotConfig);if(notes.length){const note=document.createElement('p');note.className='chart-note performance-note';note.textContent=notes.map(a=>a.text.replace(/<br\s*\/?\s*>/gi,'\n')).join('\n');root.append(note);}dispose=()=>Plotly.purge(plot);}
    if(n===4)dispose=await mountPeers(root,snapshot,months,selectTicker);
    if(n===5)dispose=await networkChart(root,snapshot,selectTicker,page!=='overview');
    if(n===6)dispose=await mountForecasts(root,snapshot);
+   if(id===generation)enhanceMetricHelp(root);
    if(dispose){if(id!==generation)dispose();else cleanups.push(dispose);}
   }catch(e){if(id===generation){root.replaceChildren();const error=document.createElement('p');error.className='chart-error';error.textContent=e.message;root.append(error);}throw e;}
  });

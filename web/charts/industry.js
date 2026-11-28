@@ -1,7 +1,7 @@
 import {api} from './api.js';
 import {theme,sectorColor,plotLayout,plotConfig} from '../theme.js';
 export async function mountIndustry(root,state,company,isDetail) {
-  root.innerHTML=(isDetail?'<div class="local-controls"><label>Comparison level<select><option value="sector">Sectors</option><option value="industry">Detailed industries</option></select></label></div>':'')+'<div class="classification-key"></div><div class="industry-scroll"><div class="plot"></div></div><p class="chart-note">Arithmetic mean of eligible stocks’ annualized metrics; volatility is not portfolio volatility. Labels use the shared sector colors.</p>';
+  root.innerHTML=(isDetail?'<div class="local-controls"><label>Comparison level<select><option value="sector">Sectors</option><option value="industry">Detailed industries</option></select></label></div>':'')+'<div class="metric-help-key"><span>Annualized return <span data-metric-help="annualReturn"></span></span><span>Annualized volatility <span data-metric-help="annualVolatility"></span></span></div><div class="classification-key"></div><div class="industry-scroll"><div class="plot"></div></div><p class="chart-note">Arithmetic mean of eligible stocks’ annualized metrics; volatility is not portfolio volatility. Labels use the shared sector colors.</p>';
   const selector=root.querySelector('select'),plot=root.querySelector('.plot');let alive=true;
   if(selector)selector.value='industry';
   const selectedLevel=()=>selector?.value||'sector';

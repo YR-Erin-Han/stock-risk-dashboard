@@ -56,11 +56,6 @@ def figure_json(fig):
 @lru_cache(maxsize=32)
 def performance(ticker):
     fig = chart3.build_chart(table('comparison'), ticker)
-    sector = company(ticker).get('sector')
-    colors = [THEME['sectors'].get(sector, THEME['sectors']['Unknown']),
-              THEME['metrics']['market'],THEME['sectors'].get(sector, '#0d9488'),THEME['metrics']['peers']]
-    dashes = ['solid','solid','dash','dot']
-    for trace,color,dash in zip(fig.data,colors,dashes): trace.update(line={'color':color,'dash':dash})
     return figure_json(fig)
 
 

@@ -1,3 +1,4 @@
+import {metricHelp} from '../../metric-help.js';
 import {api} from '../api.js';
 import { sectorColor } from "../../theme.js";
 export function mountStockComparison(container, d3) {
@@ -91,6 +92,7 @@ export function mountStockComparison(container, d3) {
         (link.source === first && link.target === second) || (link.source === second && link.target === first));
       const correlation = link?.correlation;
       metrics.text(`Pearson correlation ${Number.isFinite(correlation) ? correlation.toFixed(2) : "N/A"} · ${points.length} shared trading days`);
+      metrics.append("span").html(metricHelp("correlation"));
       status.text(Number.isFinite(correlation) ? "" :
         "Correlation unavailable. This pair needs at least 60 shared days and non-constant returns.");
       if (!points.length) return;

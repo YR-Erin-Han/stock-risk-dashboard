@@ -1,10 +1,12 @@
-# US Stock Risk Explorer
+# StockLens — Returns, Risk & Relationships
+
+**Understand Stocks Before You Invest.**
 
 An interactive dashboard for exploring historical US equity returns, risk, peer relationships, and five-trading-day volatility forecasts. Developed for Georgia Tech CSE 6242 / CX 4242, Fall 2026, Team 237.
 
 GitHub Pages URL: [US Stock Risk Explorer](https://yr-erin-han.github.io/stock-risk-dashboard/).
 
-The dashboard includes an Overview and six dedicated chart pages. A shared stock and analysis-year selection connects the views.
+The dashboard includes an Overview and six dedicated chart pages. Click the ⓘ buttons beside key metrics for short, beginner-friendly explanations, including separate annualized and five-day volatility definitions. A shared stock and analysis-year selection connects the views. The selected-stock summary compares annualized return and volatility against same-year sector averages using the same eligible stock observations as Chart 2. Differences are shown in percentage points (pp), and missing metrics or classifications remain unavailable.
 
 ## Features
 
@@ -16,7 +18,7 @@ The dashboard includes an Overview and six dedicated chart pages. A shared stock
 | 4 | K-means peer comparison | Select a monthly snapshot; switch between all clusters and the selected stock's nearest peers |
 | 5 | Stock relationship network | Positive / negative correlations, network / focus modes, sector filters, and 90-day / 180-day / full-year windows |
 | 5 detail | Compare Two Stocks | Search a second stock; inspect aligned daily returns, Pearson correlation, shared observations, and individual dates |
-| 6 | Volatility prediction and accuracy | Models A/B/C, forecast reference date, history date range, selected-stock / pooled metrics, and CSV download |
+| 6 | Volatility prediction and accuracy | All models / Model A / Model B / Model C buttons, forecast reference date, history date range, selected-stock / pooled metrics, and CSV download |
 
 ## GitHub Pages deployment
 
@@ -87,6 +89,8 @@ stock-risk-dashboard/
 │   ├── runtime.js               # Relative asset paths and runtime mode
 │   ├── theme.json               # One sector / metric / cluster color definition
 │   ├── theme.js
+│   ├── metric-help.js           # Accessible click-to-open metric explanations
+│   ├── summary-benchmarks.js    # Same-year sector averages and percentage-point comparisons
 │   ├── style.css
 │   ├── charts/
 │   │   ├── risk-return/         # Chart 1 D3 component and data adapter
@@ -139,7 +143,7 @@ Additional supplied price, cluster-history, and metric tables remain in the cano
 - Chart 4's highlighted peers are the five nearest stocks in standardized 21-day return / volatility coordinates within the supplied cluster. They are not necessarily the nearest stocks in the original four-feature clustering space. Cluster IDs are not comparable across months.
 - Chart 5 correlation peers and Chart 4 K-means peers represent different relationships. Correlation windows use calendar days and end at the final available trading date in the selected year.
 - Chart 6 history filters affect the history chart, accuracy metrics, and CSV download. The reference date independently controls the next-five-day bar chart. Years before 2024 and stocks without model records show an unavailable state.
-- Sector identity uses one consistent palette. Metric colors and cluster-ID colors encode different concepts and are labeled separately.
+- Sector identity uses one consistent palette. Metric colors and cluster-ID colors encode different concepts and are labeled separately. Chart 3 uses a fixed four-line palette, independent of the selected stock’s sector.
 - The supplied universe and metadata are frozen snapshots; historical coverage and survivorship limitations remain. These are historical research views, not live forecasts.
 
 ## Validation

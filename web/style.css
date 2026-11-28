@@ -28,3 +28,56 @@
 .performance-note{white-space:pre-line;margin:16px 0 0;padding:0 20px 24px;line-height:1.7}
 
 .comparison-host{margin:24px 8px 8px;border-top:1px solid var(--line);padding-top:20px}.comparison-host .sl-comparison{padding:12px 8px;border:0;border-radius:0;box-shadow:none;background:transparent}.comparison-host .sl-comparison h2{font-size:18px}.comparison-host .sl-compare-controls{font-size:14px}.comparison-host .sl-compare-metrics{font-size:14px}.comparison-host .sl-point-detail{font-size:13px;line-height:1.6}
+
+/* Forecast controls belong to their corresponding accuracy/history sections. */
+.forecast-layout>section{min-width:0}
+.accuracy-heading,.history-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.accuracy-heading h3,.history-heading h3{margin:0;font-size:14px}
+.accuracy-heading label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:11px;font-weight:650;text-transform:uppercase}
+.accuracy-heading select{font-size:12px;text-transform:none;max-width:100%;min-height:34px;padding:6px 30px 6px 9px}
+.metric-caption,.metric-count,.history-caption{font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 12px}
+.metric-count{margin-top:10px}
+.accuracy-note{font-size:12px;line-height:1.6;color:#4e6382;background:#eef3fb;padding:12px;border-radius:8px;margin:14px 0 0}
+.model-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.forecast-history-section{margin:22px 10px 0;padding-top:18px;border-top:1px solid var(--line)}
+.history-heading{align-items:flex-start}
+.history-caption{margin:6px 0 0}
+.model-buttons{display:flex;gap:5px;flex-wrap:wrap}
+.model-buttons button{font-size:12px;min-height:34px;padding:7px 10px}
+.model-buttons button.active{background:var(--blue);border-color:var(--blue);color:white}
+.detail .forecast-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
+.detail .accuracy-heading h3,.detail .history-heading h3{font-size:18px}
+.detail .accuracy-heading label{font-size:12px}
+.detail .accuracy-heading select{font-size:14px;min-height:40px}
+.detail .model-buttons button{font-size:14px;min-height:40px;padding:9px 14px}
+.detail .metric-caption,.detail .metric-count,.detail .history-caption,.detail .accuracy-note{font-size:14px}
+.detail .model-table{font-size:14px;margin-top:18px}
+.detail .model-table th,.detail .model-table td{padding:13px 8px}
+@media(max-width:850px){.detail .forecast-layout{grid-template-columns:1fr}.accuracy-heading{align-items:flex-start}}
+
+/* Beginner-facing identity, orientation, and neutral sector benchmarks. */
+.brand>span{font-size:21px;letter-spacing:-.5px}.brand small{font-size:9px;letter-spacing:1.1px}
+#page-description{font-size:16px;color:#3d587e;line-height:1.5}
+#page-intro{font-size:14px;color:var(--muted);line-height:1.6;margin:6px 0 0}
+#page-intro[hidden]{display:none}
+.page-header .dataset-coverage{font-size:12px;line-height:1.5;margin-top:9px;color:#74849a}
+.analysis-top-row .stock-summary .benchmark-average{font-size:11px;color:#687991;line-height:1.5}
+.analysis-top-row .stock-summary .benchmark-comparison{font-size:11px;color:#3d587e;line-height:1.5;font-weight:600}
+.summary-benchmark-note{grid-column:1/-1;font-size:11px;color:#73829a;border-top:1px solid var(--line);padding-top:9px;margin:1px 0 0;line-height:1.6}
+.analysis-top-row .stock-summary>div:not(:first-child){gap:5px}
+.sidebar nav a{line-height:1.4}
+@media(max-width:600px){.brand>span{font-size:20px}#page-description{font-size:15px}.summary-benchmark-note{font-size:10px}.analysis-top-row .stock-summary{row-gap:14px}}
+
+/* Click-to-open explanations use the browser top layer, so chart cards never clip them. */
+.metric-help{display:inline-flex;vertical-align:middle;align-items:center;line-height:1;text-transform:none;letter-spacing:normal}
+.metric-help>button.metric-help-button{display:inline-grid;place-items:center;width:19px;height:19px;min-width:19px;min-height:19px;margin:0 0 0 3px;padding:0;border:0;border-radius:50%;font-size:15px;line-height:1;font-weight:500;color:#667fa1;background:transparent;cursor:pointer;vertical-align:middle}
+.metric-help>button.metric-help-button:hover,.metric-help>button.metric-help-button:focus-visible{color:#1e55aa;background:#e8f0ff}
+.metric-popover{position:fixed;inset:auto;margin:0;padding:15px 17px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;border:1px solid #c9d7eb;border-radius:11px;background:#fff;color:#314765;box-shadow:0 8px 30px #18345a26;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal;z-index:100}
+.metric-popover strong{display:block;color:#193357;font-size:14px;margin:0 0 6px}
+.metric-help-copy{display:block;font-size:14px;font-weight:400;color:#4c607d}
+.metric-help-key{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;margin:0 10px 10px;font-size:12px;color:var(--muted)}
+.metric-help-key>span{display:inline-flex;align-items:center}
+.sl-compare-metrics>.metric-help{margin-left:4px}
+.model-table th{white-space:nowrap}
+
+.metric-help .metric-popover>strong{font-size:14px;color:#193357;line-height:1.5}

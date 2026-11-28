@@ -1,3 +1,4 @@
+import {enhanceMetricHelp} from '../../metric-help.js';
 import { sectorColor as sharedSectorColor } from "../../theme.js";
 let searchId = 0;
 
@@ -56,7 +57,7 @@ export function mountStockRelationshipNetwork(container, { d3, data, initialSele
       <div class="sl-ranking">
         <h3 aria-live="polite"></h3>
         <table>
-          <thead><tr><th scope="col">Rank</th><th scope="col">Ticker</th><th scope="col">Company</th><th scope="col">Correlation</th></tr></thead>
+          <thead><tr><th scope="col">Rank</th><th scope="col">Ticker</th><th scope="col">Company</th><th scope="col">Correlation <span data-metric-help="correlation"></span></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -75,7 +76,7 @@ export function mountStockRelationshipNetwork(container, { d3, data, initialSele
       </label>
       <span class="sl-count"></span>
       <label class="sl-slider">
-        <span>Correlation Threshold <strong></strong></span>
+        <span>Correlation Threshold <span data-metric-help="correlation"></span> <strong></strong></span>
         <input type="range" min="0.30" max="0.95" step="0.05" value="0.60">
       </label>
     </div>
@@ -499,6 +500,7 @@ export function mountStockRelationshipNetwork(container, { d3, data, initialSele
       }
     });
   render();
+  enhanceMetricHelp(container);
 
   return () => {
     simulation.stop().on("tick", null);

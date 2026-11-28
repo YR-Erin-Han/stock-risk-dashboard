@@ -48,10 +48,6 @@ def build(output):
         aligned=rows.set_index('date').reindex(dates).rename_axis('date').reset_index()
         aligned['ticker']=ticker
         fig=chart3.build_chart(aligned,ticker)
-        metadata=companies.loc[companies.ticker.eq(ticker)].iloc[0]
-        sector=metadata.sector
-        colors=[server.THEME['sectors'].get(sector,server.THEME['sectors']['Unknown']),server.THEME['metrics']['market'],server.THEME['sectors'].get(sector,'#0d9488'),server.THEME['metrics']['peers']]
-        for trace,color,dash in zip(fig.data,colors,['solid','solid','dash','dot']):trace.update(line={'color':color,'dash':dash})
         packed(pre/'performance'/f'{ticker}.json.gz',server.figure_json(fig))
     print('Chart 4: exporting monthly coordinates',flush=True)
     tables=server.table('peers')
