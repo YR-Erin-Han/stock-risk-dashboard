@@ -14,7 +14,7 @@ COLORS = ['#2563eb','#d97706','#9333ea','#059669','#dc2626',
 
 def load_data(data_dir=None):
     """Read supplied coordinates and join company metadata by ticker."""
-    root = Path(data_dir) if data_dir is not None else Path(__file__).resolve().parents[1] / "data"
+    root = Path(data_dir) if data_dir is not None else Path(__file__).resolve().parents[2] / "data" / "dashboard"
     companies = pd.read_csv(root / 'companies.csv', dtype={'ticker': str})
     scatter = pd.read_csv(root / 'model_c_peer_scatter.csv', dtype={'ticker': str})
     if companies.ticker.isna().any() or companies.ticker.duplicated().any():

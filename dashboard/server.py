@@ -16,7 +16,7 @@ from backend import chart3, chart4
 from backend.correlations import build_network
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT / 'data'
+DATA = ROOT.parent / 'data' / 'dashboard'
 THEME = json.loads((ROOT / 'web/theme.json').read_text())
 LOCK = RLock()
 
@@ -139,6 +139,13 @@ def industries(year,level):
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(ROOT),**kwargs)
+
+    def translate_path(self, path):
+        translated = Path(super().translate_path(path))
+        relative = translated.relative_to(ROOT)
+        if relative.parts and relative.parts[0] == 'data':
+            return str(DATA.joinpath(*relative.parts[1:]))
+        return str(translated)
 
     def end_headers(self):
         self.send_header('Cache-Control','no-cache')

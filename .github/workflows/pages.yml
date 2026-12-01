@@ -14,12 +14,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: dashboard
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
+          cache-dependency-path: dashboard/requirements.txt
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -31,7 +35,11 @@ jobs:
           node scripts/check-js.js
           python -B scripts/smoke_test.py
       - name: Build static website
-        run: python -B scripts/build_pages.py
+        run: |
+          python -B scripts/build_pages.py
+          cp ../dashboard-source.json dist/source.json
+          echo "Dashboard snapshot source:" >> "$GITHUB_STEP_SUMMARY"
+          cat ../dashboard-source.json >> "$GITHUB_STEP_SUMMARY"
       - name: Verify static data and relative paths
         run: |
           python -B scripts/check_pages.py
@@ -40,7 +48,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: dashboard/dist
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
