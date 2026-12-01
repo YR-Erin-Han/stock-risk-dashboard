@@ -1,3 +1,4 @@
+import {mountStockSearch} from './stock-search.js';
 import {installMetricHelp,enhanceMetricHelp,metricHelp} from './metric-help.js';
 import {sectorBenchmark,benchmarkComparison} from './summary-benchmarks.js';
 import {asset} from './runtime.js';
@@ -88,9 +89,8 @@ try{
  const [cs,stocks,industries,clusters]=await Promise.all([d3.csv(asset('data/companies.csv')),d3.csv(asset('data/stock_risk_return.csv')),d3.csv(asset('data/industry_risk_return.csv')),d3.csv(asset('data/model_c_monthly_clusters.csv'))]);
  companies=cs;stockRows=stocks;months=[...new Set(clusters.map(r=>r.cluster_month))].sort();adapter=createYbDataAdapter({companies:cs,stockRiskReturn:stocks,industryRiskReturn:industries});
  for(const year of [...adapter.getYears()].sort((a,b)=>b-a))$('#year').add(new Option(year,year));
- for(const c of companies){const option=document.createElement('option');option.value=c.ticker;option.label=c.company_name;$('#companies').append(option);}
  for(const sector of Object.keys(theme.sectors).filter(s=>s!=='Unknown')){const item=document.createElement('span'),dot=document.createElement('i');dot.className='sector-dot';dot.style.background=sectorColor(sector);item.append(dot,document.createTextNode(sector));$('#sector-legend').append(item);}
  $('#year').onchange=()=>{state={...state,year:+$('#year').value};render();};
- $('#search-form').onsubmit=e=>{e.preventDefault();const query=$('#stock-search').value.trim().toUpperCase();const c=companies.find(c=>c.ticker===query||c.company_name.toUpperCase()===query);if(c)selectTicker(c.ticker);else setStatus('Choose a valid ticker or company name from the search suggestions.',true);};
+ mountStockSearch($('#search-form'),companies,selectTicker,message=>setStatus(message,true));
  window.addEventListener('hashchange',navigate);navigate();
 }catch(e){setStatus('Unable to initialize dashboard: '+e.message,true);}

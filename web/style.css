@@ -81,3 +81,8 @@
 .model-table th{white-space:nowrap}
 
 .metric-help .metric-popover>strong{font-size:14px;color:#193357;line-height:1.5}
+
+#search-form{position:relative}
+#stock-suggestions{position:absolute;top:100%;left:0;right:0;z-index:10;max-height:260px;overflow:auto;background:#fff;border:1px solid #c6d8fa;border-radius:8px;box-shadow:0 6px 16px #182e4826}
+#stock-suggestions [role=option]{padding:8px 10px;color:#23354d;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+#stock-suggestions [role=option]:hover,#stock-suggestions [aria-selected=true]{background:#edf3ff;color:#2354a1}
